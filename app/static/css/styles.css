@@ -32,3 +32,33 @@
   #chatView .hero h2 { font-size: 17px; }
   #chatView .suggestions { margin-top: 10px; }
 }
+
+
+/* Expand conversation reading area */
+#chatView {
+    height: min(850px, calc(100dvh - 140px));
+    min-height: 460px;
+}
+
+/* Hide the welcome section once conversation starts */
+#chatView:has(#messages .message) .hero {
+    display: none;
+}
+
+/* Give conversation messages all available space */
+#chatView #messages {
+    flex: 1 1 0%;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 12px;
+}
+
+/* Keep input and buttons visible */
+#chatView .composer {
+    flex-shrink: 0;
+}
+
+#chatView #newChat,
+#chatView .hint {
+    flex-shrink: 0;
+}
