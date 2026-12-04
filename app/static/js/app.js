@@ -2,9 +2,36 @@
 // Simple single-workspace UI. No login, tokens, or user accounts.
 const $ = id => document.getElementById(id);
 
-// Single-workspace conversation identifier, not an authentication token.
+// Generate a unique conversation ID.
+// crypto.randomUUID() requires a secure browser context.
+// This fallback supports HTTP websites accessed through a public IP.
+function generateId() {
+    if (
+        globalThis.crypto &&
+        typeof globalThis.crypto.randomUUID === 'function'
+    ) {
+        return globalThis.crypto.randomUUID();
+    }
+
+    // Fallback UUID v4 generator
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(
+        /[xy]/g,
+        character => {
+            const random = Math.floor(Math.random() * 16);
+
+            const value = character === 'x'
+                ? random
+                : (random & 0x3) | 0x8;
+
+            return value.toString(16);
+        }
+    );
+}
+
+// Single-workspace conversation identifier,
+// not an authentication token.
 let conversationId =
-    sessionStorage.getItem('atlas_conversation_id') || crypto.randomUUID();
+    sessionStorage.getItem('atlas_conversation_id') || generateId();
 
 sessionStorage.setItem('atlas_conversation_id', conversationId);
 
@@ -47,7 +74,7 @@ const api = async (path, options = {}) => {
 
 // Start a new conversation
 $('newChat').onclick = () => {
-    conversationId = crypto.randomUUID();
+    conversationId = generateId();
 
     sessionStorage.setItem('atlas_conversation_id', conversationId);
 
